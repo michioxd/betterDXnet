@@ -107,6 +107,7 @@ const I18nRecords = {
             noteTypes: {
                 total: "Tổng",
             },
+            dxRatingPerAccuracy: "DX Rating theo rank",
         },
         timingBias: {
             title: "Thiên hướng căn thời điểm",

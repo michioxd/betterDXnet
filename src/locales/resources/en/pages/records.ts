@@ -107,6 +107,7 @@ const I18nRecords = {
             noteTypes: {
                 total: "Total",
             },
+            dxRatingPerAccuracy: "DX Rating per Accuracy",
         },
         timingBias: {
             title: "Timing Bias",

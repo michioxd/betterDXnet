@@ -1,4 +1,4 @@
-import { difficultyColor, GameRecordSyncStatus, type JudgeCount } from "@/api/records/types";
+import { difficultyColor, GameRecordScoreRank, GameRecordStatus, GameRecordSyncStatus, playlogBaseImg, type JudgeCount } from "@/api/records/types";
 import { AccuracyLossChart, calculateAccuracyLossByNoteType } from "@/components/AccuracyLossChart";
 import { AccuracyRadarChart } from "@/components/AccuracyRadarChart";
 import type { AccuracyData, AccuracyNoteType } from "@/components/AccuracyRadarChart";
@@ -38,6 +38,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { colorFromSessionStart, RecordCard } from "./Last50";
+import { calculateRating } from "@/utils/rating";
+import ImgLazyload from "@/components/Img.Lazyload";
 
 const judgeLabels: Array<{ key: keyof JudgeCount; label: string }> = [
     { key: "criticalPerfect", label: "Critical Perfect" },
@@ -708,6 +710,48 @@ function PageRecordsLast50Detail() {
                                                 </Typography>
                                             </Grid>
                                         </Grid>
+
+                                        {!!detail.detail.songFullDetail.sheet.internalLevelValue && (
+                                            <>
+                                                <Divider />
+                                                <Box>
+                                                    <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                                                        {t("detail.chartDetails.dxRatingPerAccuracy")}
+                                                    </Typography>
+                                                    <Grid container spacing={1}>
+                                                        {
+                                                            ([
+                                                                [GameRecordScoreRank.S, 97, false], 
+                                                                [GameRecordScoreRank.S_P, 98, false], 
+                                                                [GameRecordScoreRank.SS, 99, false], 
+                                                                [GameRecordScoreRank.SS_P, 99.5, false], 
+                                                                [GameRecordScoreRank.SSS, 100, false], 
+                                                                [GameRecordScoreRank.SSS_P, 100.5, false], 
+                                                                [GameRecordScoreRank.SSS_P, 101, true]
+                                                            ] as const)
+                                                            .map(([scoreRank, accuracy, ap]) => (
+                                                                <Grid key={scoreRank + accuracy} size={{ xs: 6, sm: 4, md: 2 }}>
+                                                                    <Card>
+                                                                        <CardContent
+                                                                            sx={{ py: 1.5, "&:last-child": { pb: 1.5 }, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}
+                                                                        >
+                                                                            <ImgLazyload
+                                                                                src={playlogBaseImg.replace("{}", ap ? GameRecordStatus.ALL_PERFECT : scoreRank.toLowerCase())}
+                                                                                alt={scoreRank}
+                                                                                style={{ height: "32px", width: "100%", objectFit: "contain" }}
+                                                                            />
+                                                                            <Typography variant="h6">
+                                                                                {calculateRating(accuracy, detail.detail.songFullDetail!.sheet.internalLevelValue ?? 0, ap)}
+                                                                            </Typography>
+                                                                        </CardContent>
+                                                                    </Card>
+                                                                </Grid>
+                                                            ))
+                                                        }
+                                                    </Grid>
+                                                </Box>
+                                            </>
+                                        )}
 
                                         {detail.detail.songFullDetail.sheet.noteCounts && (
                                             <>
